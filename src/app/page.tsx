@@ -4,8 +4,9 @@ import {
   type PublicSearchParams,
 } from "@/components/public-site/locale.server";
 
-// La landing viu a /ca, /es i /en. L'arrel respecta l'idioma desat
-// (o l'antic `?lang=`) i, si no n'hi ha cap, porta a /ca.
+// La landing viu a /ca, /es i /en. La redirecció de l'arrel la fa
+// `src/proxy.ts` (308 a /ca sense preferència, 307 amb idioma desat);
+// aquesta pàgina només queda com a reserva si el proxy no s'executa.
 export default async function RootPage({
   searchParams,
 }: {

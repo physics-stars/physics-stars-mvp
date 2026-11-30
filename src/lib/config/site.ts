@@ -7,4 +7,5 @@ export const siteName = "Physics Stars";
 // pública: la resta de rutes mostren la pàgina «en construcció» i l'API
 // respon 503. Per obrir l'accés, defineix `NEXT_PUBLIC_APP_ACCESS=open`
 // (a Vercel o a `.env.local`) i torna a desplegar o reinicia `next dev`.
+// export const appAccessEnabled = true;
 export const appAccessEnabled = process.env.NEXT_PUBLIC_APP_ACCESS === "open";

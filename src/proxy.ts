@@ -35,6 +35,23 @@ export function proxy(request: NextRequest) {
 function route(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // L'arrel porta a la landing en l'idioma triat (`?lang=` antic o cookie)
+  // amb una redirecció temporal. Sense preferència (Googlebot inclòs) la
+  // redirecció a /ca és permanent, perquè Google consolidi l'arrel a /ca;
+  // `no-store` evita que el navegador la desi i ignori una tria posterior.
+  if (pathname === "/") {
+    const saved = [
+      request.nextUrl.searchParams.get("lang"),
+      request.cookies.get("physics-stars-public-language")?.value,
+    ].find(isLocale);
+    const url = request.nextUrl.clone();
+    url.pathname = `/${saved ?? defaultLocale}`;
+    url.search = "";
+    const response = NextResponse.redirect(url, saved ? 307 : 308);
+    response.headers.set("Cache-Control", "no-store");
+    return response;
+  }
+
   // Accés tancat: només la landing és visible (vegeu `appAccessEnabled`).
   if (!appAccessEnabled && !landingPaths.has(pathname)) {
     if (pathname.startsWith("/api/")) {

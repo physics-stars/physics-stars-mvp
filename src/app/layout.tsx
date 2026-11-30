@@ -13,12 +13,11 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// Font de títols: dona el toc "d'aventura" a la marca sense necessitat
-// de textures ni imatges, només amb tipografia.
 const cinzel = Cinzel({
   variable: "--font-cinzel",
   subsets: ["latin"],
-  weight: ["500", "700", "900"],
+  weight: ["400", "500", "600", "700", "800", "900"],
+  display: "swap",
 });
 
 // Metadades compartides per tota l'aplicació. Les de la landing (títol,
