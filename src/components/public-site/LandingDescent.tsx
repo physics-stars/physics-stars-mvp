@@ -47,6 +47,8 @@ export function LandingDescent({ children }: { children: ReactNode }) {
     const vessel = container.querySelector<HTMLElement>("[data-descent-vessel]")!;
     const bars = Array.from(container.querySelectorAll<HTMLElement>("[data-descent-bar]"));
     const members = Array.from(container.querySelectorAll<HTMLElement>("[data-descent-member]"));
+    const memberChargeDuration = 0.56;
+    const memberChargeStagger = (1 - memberChargeDuration) / Math.max(1, members.length - 1);
     const panel = container.querySelector<HTMLElement>("[data-descent-panel]")!;
     const voyage = document.getElementById("idea")!;
     if (sections.length !== 3 || bars.length !== 2 || !vessel || !starNode || !maskNode) return;
@@ -141,7 +143,8 @@ export function LandingDescent({ children }: { children: ReactNode }) {
       }
       if (index === 1) members.forEach((member, i) => {
         const order = side === "left" ? i : members.length - 1 - i;
-        member.style.setProperty("--member-power", String(ease((power - order * 0.22) / 0.56)));
+        const charge = (power - order * memberChargeStagger) / memberChargeDuration;
+        member.style.setProperty("--member-power", String(ease(charge)));
       });
     }
     function render(time: number) {

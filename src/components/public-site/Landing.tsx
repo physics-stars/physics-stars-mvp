@@ -1,8 +1,12 @@
 ﻿"use client";
 
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
+import davidPhoto from "../../../public/team/david.jpg";
+import juanPhoto from "../../../public/team/juan.jpeg";
+import aissamPhoto from "../../../public/team/aissam.jpeg";
+import victorPhoto from "../../../public/team/victor.jpeg";
 import { publicCopy, contactEmail } from "./copy";
 import { voyageCopy } from "./voyage-copy";
 import { usePublicLocale } from "./PublicShell";
@@ -12,19 +16,15 @@ import { GlassVessel } from "./GlassVessel";
 import styles from "./landing.module.css";
 
 const team = [
-  { name: "David Diestre", photo: "/team/david.jpg", position: "70% 50%", scale: 1, origin: "center" },
-  { name: "Juan Roset", photo: "/team/juan.jpeg", position: "50% 65%", scale: 1.12, origin: "100% 50%" },
-  { name: "Aissam Khadraoui", photo: "/team/aissam.jpeg", position: "50% 50%", scale: 1.4, origin: "50% 0%" },
+  { name: "David Diestre", photo: davidPhoto, crop: { objectPosition: "70% 50%" } },
+  { name: "Juan Roset", photo: juanPhoto, crop: { objectPosition: "center top" } },
+  { name: "Aissam Khadraoui", photo: aissamPhoto, crop: { objectPosition: "50% 25%" } },
+  {
+    name: "Víctor Calvo",
+    photo: victorPhoto,
+    crop: { objectPosition: "center top", scale: 1.5, transformOrigin: "center 25%" },
+  },
 ];
-
-const desktopTeamQuery = "(min-width: 761px) and (hover: hover) and (pointer: fine)";
-const desktopTeamSnapshot = () => window.matchMedia(desktopTeamQuery).matches;
-const serverTeamSnapshot = () => false;
-function subscribeDesktopTeam(callback: () => void) {
-  const media = window.matchMedia(desktopTeamQuery);
-  media.addEventListener("change", callback);
-  return () => media.removeEventListener("change", callback);
-}
 
 export function Landing() {
   const locale = usePublicLocale(),
@@ -36,11 +36,6 @@ export function Landing() {
   const [memeUnlocked, setMemeUnlocked] = useState(false);
   const [memeFailed, setMemeFailed] = useState(false);
   const juanClicks = useRef(0);
-  const desktopTeam = useSyncExternalStore(
-    subscribeDesktopTeam,
-    desktopTeamSnapshot,
-    serverTeamSnapshot,
-  );
 
   function toggleMember(index: number) {
     setRevealedMember((current) => current === index ? null : index);
@@ -138,7 +133,7 @@ export function Landing() {
     }
     // A browser back/forward cache restore must start a fresh landing visit too.
     window.addEventListener("pagehide", resetTeam);
-    function allowMessageScroll(event: WheelEvent | KeyboardEvent) {
+    function allowMessageScroll(event: WheelEvent | KeyboardEvent | TouchEvent) {
       if (!(event.target instanceof Element)) return;
       const button = event.target.closest<HTMLElement>('[data-team-toggle][aria-expanded="true"]');
       if (!button || button.scrollHeight <= button.clientHeight) return;
@@ -149,10 +144,12 @@ export function Landing() {
     }
     window.addEventListener("wheel", allowMessageScroll, { capture: true, passive: true });
     window.addEventListener("keydown", allowMessageScroll, true);
+    window.addEventListener("touchmove", allowMessageScroll, { capture: true, passive: true });
     return () => {
       window.removeEventListener("pagehide", resetTeam);
       window.removeEventListener("wheel", allowMessageScroll, true);
       window.removeEventListener("keydown", allowMessageScroll, true);
+      window.removeEventListener("touchmove", allowMessageScroll, true);
     };
   }, []);
   return (
@@ -215,8 +212,9 @@ export function Landing() {
             data-descent-panel
           >
             {team.map((member, index) => {
-              const shown = desktopTeam && revealedMember === index;
-              const showMeme = desktopTeam && index === 1 && memeUnlocked && !memeFailed;
+              const shown = revealedMember === index;
+              const showMeme = index === 1 && memeUnlocked && !memeFailed;
+              const scale = member.crop.scale ?? 1;
               return (
                 <article key={member.name} data-descent-member>
                   <div
@@ -229,12 +227,8 @@ export function Landing() {
                         src={showMeme ? "/team/juan-meme.png" : member.photo}
                         alt={showMeme ? t.about.memeAlt : member.name}
                         fill
-                        sizes="(max-width:760px) 29vw, 17vw"
-                        style={showMeme ? { objectPosition: "center" } : {
-                          objectPosition: member.position,
-                          transform: `scale(${member.scale})`,
-                          transformOrigin: member.origin,
-                        }}
+                        sizes={`(max-width: 560px) ${45 * scale}vw, (max-width: 760px) ${240 * scale}px, (max-width: 1500px) ${17 * scale}vw, ${240 * scale}px`}
+                        style={showMeme ? { objectPosition: "center" } : member.crop}
                         onError={showMeme ? () => setMemeFailed(true) : undefined}
                       />
                     </div>

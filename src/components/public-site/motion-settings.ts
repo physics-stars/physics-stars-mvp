@@ -1,11 +1,11 @@
 /** Public-site pace. 1 = original desktop pace. Edit these values. */
-export const DESKTOP_SPEED_MULTIPLIER = 1.25;
+export const DESKTOP_SPEED_MULTIPLIER = 1.875;
 /** Additional desktop speed for planet readings and the final logo text. */
 export const DESKTOP_TEXT_SPEED_FACTOR = 1.5;
-export const MOBILE_TRAVEL_SPEED_MULTIPLIER = 1;
+export const MOBILE_TRAVEL_SPEED_MULTIPLIER = 1.5;
 /** Planet readings and the final Physics Stars logo text. */
-export const MOBILE_PLANET_TEXT_SPEED_MULTIPLIER = 2;
-export const MOBILE_SLIDES_SPEED_MULTIPLIER = 2;
+export const MOBILE_PLANET_TEXT_SPEED_MULTIPLIER = 3;
+export const MOBILE_SLIDES_SPEED_MULTIPLIER = 3;
 
 /** Scroll distance for planet-side text only; intro and finale stay unchanged. */
 export const PLANET_READING_SCROLL_SCALE = 0.6;
